@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_tags %}
+
+{% block title %}Book Appointment - {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="display-4 fw-bold text-white" data-aos="fade-up">Book an Appointment</h1>
+        <p class="lead text-light opacity-75" data-aos="fade-up" data-aos-delay="100">
+            Schedule your consultation in just a few steps
+        </p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6" data-aos="fade-up">
+                <div class="card border-0 shadow-lg p-4">
+                    <div class="text-center mb-4">
+                        <div class="booking-icon mb-3">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <h3 class="fw-bold">Schedule Your Visit</h3>
+                        <p class="text-muted">Choose your service, date, and time</p>
+                    </div>
+                    <form method="post" id="bookingForm">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="id_service" class="form-label fw-medium">Service</label>
+                            {{ form.service }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_date" class="form-label fw-medium">Preferred Date</label>
+                            {{ form.date }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_time_slot" class="form-label fw-medium">Available Time Slot</label>
+                            {{ form.time_slot }}
+                            <div class="form-text" id="slotHint">Select a date to see available slots</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_notes" class="form-label fw-medium">Additional Notes (Optional)</label>
+                            {{ form.notes }}
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-check-circle me-2"></i>Confirm Booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('id_date');
+    const slotSelect = document.getElementById('id_time_slot');
+    const slotHint = document.getElementById('slotHint');
+
+    if (dateInput) {
+        dateInput.addEventListener('change', function() {
+            const date = this.value;
+            if (!date) return;
+            fetch(`/appointments/api/slots/?date=${date}`)
+                .then(r => r.json())
+                .then(data => {
+                    slotSelect.innerHTML = '';
+                    if (data.slots.length === 0) {
+                        slotSelect.innerHTML = '<option value="">No slots available</option>';
+                        slotHint.textContent = 'No available slots for this date.';
+                    } else {
+                        slotSelect.innerHTML = '<option value="">Select a time slot</option>';
+                        data.slots.forEach(s => {
+                            const opt = document.createElement('option');
+                            opt.value = s.id;
+                            opt.textContent = s.label;
+                            slotSelect.appendChild(opt);
+                        });
+                        slotHint.textContent = `${data.slots.length} slot(s) available`;
+                    }
+                });
+        });
+    }
+});
+</script>
+{% endblock %}
