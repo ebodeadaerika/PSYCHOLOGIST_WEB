@@ -1,0 +1,81 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Manage Appointments{% endblock %}
+{% block page_title %}Manage Appointments{% endblock %}
+
+{% block dashboard_content %}
+<!-- Filters -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'dashboard:appointments' %}" class="btn {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %} btn-sm">All</a>
+            <a href="?status=pending" class="btn {% if status_filter == 'pending' %}btn-warning{% else %}btn-outline-warning{% endif %} btn-sm">Pending</a>
+            <a href="?status=confirmed" class="btn {% if status_filter == 'confirmed' %}btn-info{% else %}btn-outline-info{% endif %} btn-sm">Confirmed</a>
+            <a href="?status=completed" class="btn {% if status_filter == 'completed' %}btn-success{% else %}btn-outline-success{% endif %} btn-sm">Completed</a>
+            <a href="?status=cancelled" class="btn {% if status_filter == 'cancelled' %}btn-danger{% else %}btn-outline-danger{% endif %} btn-sm">Cancelled</a>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Client</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for apt in appointments %}
+                    <tr>
+                        <td>{{ apt.pk }}</td>
+                        <td>
+                            <strong>{{ apt.user.get_full_name|default:apt.user.username }}</strong>
+                            <br><small class="text-muted">{{ apt.user.email }}</small>
+                        </td>
+                        <td>{{ apt.service.name }}</td>
+                        <td>{{ apt.date|date:"M d, Y" }}</td>
+                        <td>{{ apt.time_slot }}</td>
+                        <td>
+                            <span class="badge
+                                {% if apt.status == 'pending' %}bg-warning text-dark
+                                {% elif apt.status == 'confirmed' %}bg-info
+                                {% elif apt.status == 'completed' %}bg-success
+                                {% else %}bg-danger{% endif %}">
+                                {{ apt.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                        data-bs-toggle="dropdown">Update</button>
+                                <ul class="dropdown-menu">
+                                    {% for status_val, status_label in apt.STATUS_CHOICES %}
+                                    <li>
+                                        <form method="post" action="{% url 'dashboard:update_status' apt.pk %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="{{ status_val }}">
+                                            <button type="submit" class="dropdown-item">{{ status_label }}</button>
+                                        </form>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No appointments found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

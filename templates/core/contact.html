@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Us - {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="display-4 fw-bold text-white" data-aos="fade-up">Contact Us</h1>
+        <p class="lead text-light opacity-75" data-aos="fade-up" data-aos-delay="100">
+            Get in touch with us
+        </p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-5" data-aos="fade-right">
+                <h3 class="fw-bold mb-4">Get In Touch</h3>
+                <p class="text-muted mb-4">
+                    Have questions? We'd love to hear from you. Send us a message
+                    and we'll respond as soon as possible.
+                </p>
+                <div class="contact-info-card mb-3">
+                    <div class="d-flex align-items-center p-3 bg-light rounded-3">
+                        <div class="contact-icon me-3">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+                        <div>
+                            <strong>Address</strong>
+                            <p class="mb-0 text-muted">{{ settings_obj.address }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-info-card mb-3">
+                    <div class="d-flex align-items-center p-3 bg-light rounded-3">
+                        <div class="contact-icon me-3">
+                            <i class="bi bi-telephone-fill"></i>
+                        </div>
+                        <div>
+                            <strong>Phone</strong>
+                            <p class="mb-0 text-muted">{{ settings_obj.phone }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-info-card mb-3">
+                    <div class="d-flex align-items-center p-3 bg-light rounded-3">
+                        <div class="contact-icon me-3">
+                            <i class="bi bi-envelope-fill"></i>
+                        </div>
+                        <div>
+                            <strong>Email</strong>
+                            <p class="mb-0 text-muted">{{ settings_obj.email }}</p>
+                        </div>
+                    </div>
+                </div>
+                <a href="https://wa.me/{{ settings_obj.whatsapp }}" target="_blank"
+                   class="btn btn-success btn-lg w-100 mt-3">
+                    <i class="bi bi-whatsapp me-2"></i>Chat on WhatsApp
+                </a>
+                <a href="mailto:{{ settings_obj.email }}" class="btn btn-outline-primary btn-lg w-100 mt-2">
+                    <i class="bi bi-envelope me-2"></i>Send Email
+                </a>
+            </div>
+            <div class="col-lg-7" data-aos="fade-left">
+                <div class="card border-0 shadow-sm p-4">
+                    <h4 class="fw-bold mb-4">Send Us a Message</h4>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="id_name" class="form-label">Name</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_email" class="form-label">Email</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_subject" class="form-label">Subject</label>
+                            {{ form.subject }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_message" class="form-label">Message</label>
+                            {{ form.message }}
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-send me-2"></i>Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
